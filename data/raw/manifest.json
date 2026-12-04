@@ -1,0 +1,17 @@
+{
+  "generated_at_utc": "2026-12-03T14:02:02.299794+00:00",
+  "batches": {
+    "batch_01_v1": {
+      "path": "data/raw/batch_01_v1.csv",
+      "contract": "v1",
+      "rows": 2000,
+      "sha256": "f8b6d112a58c5fcfa7927e44a0db515341e08a0b43d64460dd09d0184535d4c5"
+    },
+    "batch_02_v2": {
+      "path": "data/raw/batch_02_v2.csv",
+      "contract": "v2",
+      "rows": 1000,
+      "sha256": "a5bdf9ba04e5c1bf88ee0348fcc8b12a12ab8db9ef08633765386341713137e0"
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "contract_version": "v2",
+  "currency": "GBP",
+  "cancellation_prefix": "C",
+  "business_key": ["InvoiceNo", "StockCode", "Quantity", "InvoiceDate", "UnitPrice", "CustomerID"],
+  "fields": {
+    "InvoiceNo": {"type": "string", "required": true},
+    "StockCode": {"type": "string", "required": true},
+    "Description": {"type": "string", "required": false},
+    "Quantity": {"type": "int", "required": true},
+    "InvoiceDate": {"type": "timestamp", "required": true},
+    "UnitPrice": {"type": "float", "required": true, "min_exclusive": 0},
+    "CustomerID": {"type": "string", "required": true},
+    "Country": {"type": "string", "required": true}
+  },
+  "optional_fields": ["SalesChannel"]
+}

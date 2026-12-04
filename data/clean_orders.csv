@@ -1,0 +1,4 @@
+order_id,customer_id,amount,order_date
+ORD101,CUST1,500,2026-12-01
+ORD102,CUST2,1200,2026-12-01
+ORD105,CUST5,1500,2026-12-03
