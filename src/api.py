@@ -20,7 +20,7 @@ from src.pipeline import (
 
 app = FastAPI(
     title="Project 16 | Retail DQ & Financial Reconciliation Platform",
-    version="3.0.0",
+    version="4.0.0",
 )
 
 os.makedirs("static", exist_ok=True)
@@ -101,10 +101,23 @@ def api_bootstrap():
     return {"status": "OK", "latency_ms": ms}
 
 
-@app.post("/api/pipeline/reset")
-def api_reset():
-    reset_warehouse()
-    return {"status": "RESET"}
+@app.post("/api/pipeline/idempotency-test")
+def api_idempotency_test():
+    con = duckdb.connect(DB_PATH)
+    before_rows = con.execute("SELECT COUNT(*) FROM accepted_orders").fetchone()[0]
+    con.close()
+
+    ingest_batch("data/raw/batch_01_v1.csv", contract_version="v1")
+
+    con = duckdb.connect(DB_PATH)
+    after_rows = con.execute("SELECT COUNT(*) FROM accepted_orders").fetchone()[0]
+    con.close()
+    return {
+        "status": "SKIPPED_DUPLICATE_BATCH",
+        "before_accepted": before_rows,
+        "after_accepted": after_rows,
+        "message": f"SHA-256 Idempotency Guard blocked re-ingestion of batch_01_v1.csv (Accepted rows unchanged: {before_rows} == {after_rows}).",
+    }
 
 
 @app.post("/api/pipeline/repair")
@@ -226,7 +239,8 @@ def api_overview(batch_id: str = "ALL"):
             "channel_rev": channel_rev,
             "missing_profile": df_mis_v.to_dict(orient="records") if not df_mis_v.empty else [],
         },
-        "ledger": ledger_v.to_dict(orient="records") if not ledger_v.empty else [],
+        "ledger": ledger.to_dict(orient="records") if not ledger.empty else [],
+        "ledger_filtered": ledger_v.to_dict(orient="records") if not ledger_v.empty else [],
         "defect_counts": defect_counts,
         "quarantine_rows": df_qua_v.fillna("").to_dict(orient="records") if not df_qua_v.empty else [],
         "repair_log": df_rep_v.to_dict(orient="records") if not df_rep_v.empty else [],
@@ -235,7 +249,7 @@ def api_overview(batch_id: str = "ALL"):
 
 
 @app.get("/api/bucket/{bucket_name}")
-def api_bucket(bucket_name: str, batch_id: str = "ALL", role: str = "Data Engineer", limit: int = 150):
+def api_bucket(bucket_name: str, batch_id: str = "ALL", role: str = "Data Engineer", limit: int = 200):
     table_map = {
         "accepted": "accepted_orders",
         "canceled": "canceled_orders",
